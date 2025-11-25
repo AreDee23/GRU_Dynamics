@@ -1,0 +1,16 @@
+name: miniTHINGS
+channels:
+  - defaults
+dependencies:
+  - python==3.12
+  - scikit-learn
+  - numpy
+  - scipy
+  - seaborn
+  - matplotlib
+  - pandas
+  - h5py
+  - tqdm
+  - scikit-image
+  - jupyter
+prefix: /home/staff/d/danthes/.conda/envs/miniTHINGS
