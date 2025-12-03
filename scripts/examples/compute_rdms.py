@@ -75,6 +75,10 @@ X_select = X_select.mean(axis=-1)
 # ephyslib has a utility function for this
 X_select = zscore_per_sess(X_select, sess_idx)
 
+# ------------------------------------------------------------------------------------------------------
+# COMPUTE AND PLOT RDMs
+# ------------------------------------------------------------------------------------------------------
+
 # compute RDM over the selected label
 # the function repeatedly computes RDMs from subsets of the data and averages
 # this ensures the same number of samples for each category for each RDM computation
