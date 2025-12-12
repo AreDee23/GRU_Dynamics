@@ -26,8 +26,6 @@ datasets/*
 # Ignore everything inside packages, but allow encoding package
 packages/*
 !packages/
-!packages/encoding/
-!packages/encoding/**
 
 # Ignore results output
 results/
