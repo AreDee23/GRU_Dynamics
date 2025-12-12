@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from os import path
-from typing import Any, Dict, List
+from typing import Any
 
 import numpy as np
 import pickle as pkl
@@ -13,9 +13,9 @@ class EmbeddingData:
     """Container for model embeddings and metadata."""
 
     model_name: str
-    stimulus_names: List[str]
-    embeddings: Dict[str, np.ndarray]  # layer -> (n_stim, ...)
-    selected_layers: List[str]
+    stimulus_names: list[str]
+    embeddings: dict[str, np.ndarray]  # layer -> (n_stim, ...)
+    selected_layers: list[str]
 
 
 def load_embeddings(
@@ -41,9 +41,9 @@ def load_embeddings(
         model_name,
         f"embeddings-{model_name}.pkl",
     )
-
+    
     with open(embedding_path, "rb") as f:
-        data: Dict[str, Any] = pkl.load(f)
+        data: dict[str, Any] = pkl.load(f)
 
     return EmbeddingData(
         model_name=model_name,
@@ -53,7 +53,7 @@ def load_embeddings(
     )
 
 
-def get_layer_names(embedding_data: EmbeddingData) -> List[str]:
+def get_layer_names(embedding_data: EmbeddingData) -> list[str]:
     """Return available layer names for the given embedding data."""
     return list(embedding_data.selected_layers)
 
@@ -122,7 +122,7 @@ def get_trial_embeddings(
         Feature matrix of shape (n_trials, d_features).
     """
     if layer not in embedding_data.embeddings:
-        available = ", ".join(embedding_data.selected_layers)
+        available = ", ".join(sorted(embedding_data.embeddings.keys()))
         raise KeyError(
             f"Layer '{layer}' not found in embeddings. "
             f"Available layers: {available}"

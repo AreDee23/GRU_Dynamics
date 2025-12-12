@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, List, Tuple
+from typing import Any
 
 import numpy as np
 from scipy.stats import pearsonr
@@ -20,10 +20,10 @@ class EncodingResults:
     scores_r2: np.ndarray            # (n_channels,) mean test R² across folds
     fold_scores_corr: np.ndarray     # (n_folds, n_channels)
     fold_scores_r2: np.ndarray       # (n_folds, n_channels)
-    n_components_per_fold: List[int] # PCA components used per fold
-    explained_var_per_fold: List[float] # Explained variance by PCA per fold
+    n_components_per_fold: list[int] # PCA components used per fold
+    explained_var_per_fold: list[float] # Explained variance by PCA per fold
     alpha: float                     # ridge regularization strength
-    config: Dict[str, Any]           # metadata (monkey, roi, layer, etc.)
+    config: dict[str, Any]           # metadata (monkey, roi, layer, etc.)
 
 
 def _compute_channel_correlations(
@@ -68,7 +68,7 @@ def run_ridge_encoding(
     n_splits: int = 5,
     alpha: float = 1.0,
     pca_var: float = 0.95,
-    config: Dict[str, Any] | None = None,
+    config: dict[str, Any] | None = None,
 ) -> EncodingResults:
     """Run a ridge encoding model with PCA (95% variance) and stimulus-group CV.
 
@@ -116,8 +116,8 @@ def run_ridge_encoding(
 
     fold_corr = []
     fold_r2 = []
-    n_components_per_fold: List[int] = []
-    explained_var_per_fold: List[float] = []
+    n_components_per_fold: list[int] = []
+    explained_var_per_fold: list[float] = []
 
     for fold_idx, (train_idx, test_idx) in enumerate(
         group_kfold.split(E, N, groups=groups)

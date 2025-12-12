@@ -1,8 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Dict, Tuple
-
+from typing import Any
 import numpy as np
 
 from macaquethings.data_util import load_data
@@ -27,7 +26,7 @@ class NeuralData:
     raw_handle: Any           # h5py.File or similar
 
 
-def load_neural_data(data_cfg: Dict[str, Any]) -> NeuralData:
+def load_neural_data(data_cfg: dict[str, Any]) -> NeuralData:
     """Load neural data using macaquethings.data_util.load_data and wrap it.
 
     Parameters
@@ -73,7 +72,7 @@ def select_time_window(
     t_max: int,
     average: bool = True,
     zscore: bool = True,
-) -> Tuple[np.ndarray, np.ndarray]:
+) -> tuple[np.ndarray, np.ndarray]:
     """Select and preprocess a time window from the neural data.
 
     The function:

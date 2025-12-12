@@ -1,14 +1,12 @@
 from __future__ import annotations
 
-from typing import Tuple
-
 import matplotlib.pyplot as plt
 import numpy as np
 
 from .models import EncodingResults
 
 
-def summarize_results(results: EncodingResults) -> Tuple[float, float]:
+def summarize_results(results: EncodingResults) -> tuple[float, float]:
     """Return simple aggregate summaries of encoding performance.
 
     Returns
@@ -36,7 +34,7 @@ def plot_channel_histograms(
     axes[0].set_xlabel("r")
     axes[0].set_ylabel("# channels")
 
-    axes[1].hist(results.scores_r2, bins=30)
+    axes[1].hist(results.scores_r2[~np.isnan(results.scores_r2)], bins=30)
     axes[1].set_title("Channel-wise R²")
     axes[1].set_xlabel("R²")
     axes[1].set_ylabel("# channels")
@@ -55,8 +53,8 @@ def plot_channel_histograms(
 
 
 def plot_layer_performance(
-    layer_names: List[str],
-    results_per_layer: List[EncodingResults],
+    layer_names: list[str],
+    results_per_layer: list[EncodingResults],
     savedir: str | None = None,
     metric: str = "corr",
     prefix: str = "",
@@ -102,6 +100,50 @@ def plot_layer_performance(
         os.makedirs(savedir, exist_ok=True)
         metric_str = "corr" if metric == "corr" else "r2"
         fname = f"{prefix}_layer_performance_{metric_str}.png" if prefix else f"layer_performance_{metric_str}.png"
+        fig.savefig(os.path.join(savedir, fname), dpi=200)
+
+    plt.close(fig)
+    
+    
+def plot_pca_cumulative_variance(
+    E: np.ndarray,
+    savedir: str | None = None,
+    prefix: str = "",
+    max_components: int | None = None,
+    target_var: float = 0.95,
+) -> None:
+    from sklearn.decomposition import PCA
+    from sklearn.preprocessing import StandardScaler
+    import os
+
+    E = E.astype(np.float32, copy=False)
+
+    scaler = StandardScaler(with_mean=True, with_std=True)
+    E_scaled = scaler.fit_transform(E)
+
+    n_max = int(min(E_scaled.shape[0], E_scaled.shape[1]))
+    n_comp = None if max_components is None else int(min(max_components, n_max))
+
+    pca = PCA(n_components=n_comp, svd_solver="full")
+    pca.fit(E_scaled)
+
+    cumvar = np.cumsum(pca.explained_variance_ratio_)
+    k_target = int(np.searchsorted(cumvar, target_var) + 1)
+
+    fig, ax = plt.subplots(figsize=(6, 4))
+    ax.plot(np.arange(1, len(cumvar) + 1), cumvar)
+    ax.axhline(target_var, linestyle="--")
+    ax.axvline(k_target, linestyle="--")
+    ax.set_xlabel("# components")
+    ax.set_ylabel("Cumulative explained variance")
+    ax.set_title("PCA cumulative explained variance")
+    ax.set_ylim(0, 1.01)
+    ax.text(0.02, 0.05, f"k@{int(target_var*100)}% = {k_target}", transform=ax.transAxes)
+    fig.tight_layout()
+
+    if savedir is not None:
+        os.makedirs(savedir, exist_ok=True)
+        fname = f"{prefix}_pca_knee.png" if prefix else "pca_knee.png"
         fig.savefig(os.path.join(savedir, fname), dpi=200)
 
     plt.close(fig)
