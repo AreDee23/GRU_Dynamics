@@ -1,38 +1,7 @@
-##############################
-# Python ignores
-##############################
-__pycache__/
-*.py[cod]
-*.so
-*.pyd
-*.pyo
-
-# Virtual environments
-.venv/
-venv/
-env/
-
-# Jupyter checkpoints (if any)
-.ipynb_checkpoints/
-
-##############################
-# Project-specific ignores
-##############################
-
-# Ignore everything inside datasets, but keep directory
-datasets/*
-!datasets/
-
-# Ignore everything inside packages, but allow encoding package
-packages/*
-!packages/
-
-# Ignore results output
-results/
-
-# Ignore job output files
+./datasets/*
+./packages/*
+datasets
+packages
+results
 *.out
-
-# macOS metadata
 **/._*
-.DS_Store
