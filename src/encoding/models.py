@@ -21,6 +21,7 @@ class EncodingResults:
     fold_scores_corr: np.ndarray     # (n_folds, n_channels)
     fold_scores_r2: np.ndarray       # (n_folds, n_channels)
     n_components_per_fold: List[int] # PCA components used per fold
+    explained_var_per_fold: List[float] # Explained variance by PCA per fold
     alpha: float                     # ridge regularization strength
     config: Dict[str, Any]           # metadata (monkey, roi, layer, etc.)
 
@@ -116,6 +117,7 @@ def run_ridge_encoding(
     fold_corr = []
     fold_r2 = []
     n_components_per_fold: List[int] = []
+    explained_var_per_fold: List[float] = []
 
     for fold_idx, (train_idx, test_idx) in enumerate(
         group_kfold.split(E, N, groups=groups)
@@ -133,6 +135,7 @@ def run_ridge_encoding(
         E_train_pca = pca.fit_transform(E_train_scaled)
         E_test_pca = pca.transform(E_test_scaled)
         n_components_per_fold.append(pca.n_components_)
+        explained_var_per_fold.append(float(pca.explained_variance_ratio_.sum()))
 
         # Multi-output ridge regression: one model, all channels
         ridge = Ridge(alpha=alpha, fit_intercept=True)
@@ -159,6 +162,7 @@ def run_ridge_encoding(
         fold_scores_corr=fold_scores_corr,
         fold_scores_r2=fold_scores_r2,
         n_components_per_fold=n_components_per_fold,
+        explained_var_per_fold=explained_var_per_fold,
         alpha=alpha,
         config=config,
     )

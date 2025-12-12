@@ -51,3 +51,57 @@ def plot_channel_histograms(
         fig.savefig(os.path.join(savedir, fname), dpi=200)
 
     plt.close(fig)
+
+
+
+def plot_layer_performance(
+    layer_names: List[str],
+    results_per_layer: List[EncodingResults],
+    savedir: str | None = None,
+    metric: str = "corr",
+    prefix: str = "",
+) -> None:
+    """Plot mean encoding performance per layer.
+
+    Parameters
+    ----------
+    layer_names:
+        Names of layers, in the same order as `results_per_layer`.
+    results_per_layer:
+        List of EncodingResults, one per layer.
+    savedir:
+        If not None, save the figure to this directory.
+    metric:
+        'corr' for mean correlation, 'r2' for mean R².
+    prefix:
+        Optional filename prefix when saving.
+    """
+    if metric == "corr":
+        values = [np.nanmean(res.scores_corr) for res in results_per_layer]
+        ylabel = "Mean channel correlation"
+    elif metric == "r2":
+        values = [np.nanmean(res.scores_r2) for res in results_per_layer]
+        ylabel = "Mean channel R²"
+    else:
+        raise ValueError(f"Unknown metric '{metric}'. Use 'corr' or 'r2'.")
+
+    x = np.arange(len(layer_names))
+
+    fig, ax = plt.subplots(figsize=(10, 4))
+    ax.plot(x, values, marker="o")
+    ax.set_xticks(x)
+    ax.set_xticklabels(layer_names, rotation=45, ha="right")
+    ax.set_ylabel(ylabel)
+    ax.set_xlabel("Layer")
+    ax.set_title("Encoding performance per layer")
+    fig.tight_layout()
+
+    if savedir is not None:
+        import os
+
+        os.makedirs(savedir, exist_ok=True)
+        metric_str = "corr" if metric == "corr" else "r2"
+        fname = f"{prefix}_layer_performance_{metric_str}.png" if prefix else f"layer_performance_{metric_str}.png"
+        fig.savefig(os.path.join(savedir, fname), dpi=200)
+
+    plt.close(fig)

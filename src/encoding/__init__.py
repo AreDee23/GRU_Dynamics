@@ -8,3 +8,4 @@ from .embeddings import (
     get_trial_embeddings,
 )
 from .models import EncodingResults, run_ridge_encoding
+from .eval import plot_layer_performance
