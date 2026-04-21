@@ -1,11 +1,15 @@
 import os
-from os import path
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
 import pickle
+from os import path
+from pprint import pprint
 
-from macaquethings.data_util.load_data import load_data
+import macaquethings.plotting.anatomical as anatomy
+import matplotlib.pyplot as plt
+import numpy as np
+import seaborn as sns
+from macaquethings.data_util.load_data import cli_data_parser, load_data
+
+sns.set_theme(context="notebook", style="whitegrid")
 
 # ------------- SETUP
 
@@ -34,6 +38,14 @@ data_cfg = dict(
     neural_data="lfp",
     dataset="allMUA",
 )
+
+# update with CLI args
+data_cfg = cli_data_parser(data_cfg)
+
+
+print("--------------------------------------------- CONFIG")
+pprint(data_cfg)  # shows content of arrays
+print("---------------------------------------------")
 
 savedir = path.join("results", "dprime_new")
 svgdir = path.join(savedir, "svg")
@@ -72,7 +84,7 @@ dprimes = np.empty(
     (len(X), len(unique_labels), len(unique_sessions))
 )  # shape: channels x classes x sessions
 
-# init an average responses array
+# init an average responses array - used for plotting later
 average_responses = np.empty(
     (len(X), len(unique_labels), len(time), len(unique_sessions))
 )  # shape: channels x classes x time x sessions
@@ -91,31 +103,52 @@ for i_sess, sess in enumerate(unique_sessions):
 
         baseline_mean = stim_X[
             ..., np.isin(time, dprime_cfg["baseline_interval"])
-        ].mean(axis=(1, 2))
-        stim_X_baseline = stim_X - baseline_mean[:, np.newaxis, np.newaxis]
-        average_responses[:, i_stim, :, i_sess] = stim_X_baseline.mean(axis=1)
+        ].mean(axis=(1, 2))  # mean over all trials in baseline period
+        stim_X_baseline = (
+            stim_X - baseline_mean[:, np.newaxis, np.newaxis]
+        )  # expectation over trial-wise baseline averages is 0
+        average_responses[:, i_stim, :, i_sess] = stim_X_baseline.mean(
+            axis=1
+        )  # average response for this stimulus [channels x time]
 
-        Xbaseline = stim_X_baseline[..., np.isin(time, dprime_cfg["baseline_interval"])]
-        Xsignal = np.zeros_like(Xbaseline)
+        Xbaseline = stim_X_baseline[
+            ..., np.isin(time, dprime_cfg["baseline_interval"])
+        ]  # [channels x stim_trials x baseline_time]
+        Xsignal = np.zeros_like(
+            Xbaseline
+        )  # [channels x stim_trials x baseline_time] - note that all signal windows have the same number of timesteps as the baseline for equal sampling
 
+        # fill Xsignal - signal time windows differ per ROI
         for r in dprime_cfg["peak_intervals"].keys():
             chan_mask = rois == r
             stim_X_baseline_roi = stim_X_baseline[chan_mask]
             time_mask = np.isin(time, dprime_cfg["peak_intervals"][r])
             Xsignal[chan_mask] = stim_X_baseline_roi[..., time_mask]
 
+        # ----- the data going into this computation is:
+        # Xbaseline - trials for the current stimulus, time slice from baseline interval [channel x trial x time]
+        # Xsignal   - trials for the current stimulus, time slice from signal interval (for each ROI) [channel x trial x time]
+
         # compute dprime for the stimulus
         # take the absolute value over the response to account for both increase
         # or decrease in spike rate relative to baseline
         # average over response window
-        Xb = np.abs(Xbaseline).mean(axis=-1)
-        Xs = np.abs(Xsignal).mean(axis=-1)
+        Xb = np.abs(Xbaseline).mean(
+            axis=-1
+        )  # avg over selected time window - [channels x trials]
+        Xs = np.abs(Xsignal).mean(
+            axis=-1
+        )  # avg over selected time window   - [channels x trials]
 
         Xb_m = Xb.mean(axis=1)
-        Xb_std = Xb.std(axis=1)
+        Xb_std = Xb.std(
+            axis=1
+        )  # standard deviation - fluctuation of mean baseline activity over trials
 
-        Xs_m = Xs.mean(axis=1)
-        Xs_std = Xs.std(axis=1)
+        Xs_m = Xs.mean(axis=1)  # mean over 'signal' time window across trials
+        Xs_std = Xs.std(
+            axis=1
+        )  # standard deviation - fluctuation of mean 'signal' time window activity over trials
 
         dprime_stim = (Xs_m - Xb_m) / (0.5 * np.sqrt(Xs_std**2 + Xb_std**2))
         dprimes[:, i_stim, i_sess] = dprime_stim
@@ -137,6 +170,21 @@ for i in range(dprimes.shape[-1]):
         path.join(
             pngdir,
             f"{data_cfg['monkey']}_{data_cfg['neural_data']}_{dataset_suffix}dprimedist_{i}.png",
+        ),
+        dpi=300,
+    )
+
+    # show the mask for each session
+    fig = anatomy.plot_data_on_anatomy(
+        data_cfg["monkey"],
+        dprime_best_stim[:, i] >= dprime_cfg["threshold"],
+        vmin=0,
+        vmax=1,
+    )
+    fig.savefig(
+        path.join(
+            pngdir,
+            f"{data_cfg['monkey']}_{data_cfg['neural_data']}_{dataset_suffix}threshold_dprime_{i}.png",
         ),
         dpi=300,
     )
