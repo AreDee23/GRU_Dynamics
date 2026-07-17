@@ -35,7 +35,7 @@ data_cfg = dict(
     rois=np.array([1, 2, 3]),
     good_channel_threshold=-1,
     session_ids_for_channel_selection=np.array([0, 1, 2, 3, 4, 5]),
-    neural_data="lfp",
+    neural_data="mua",
     dataset="allMUA",
 )
 
@@ -155,6 +155,7 @@ for i_sess, sess in enumerate(unique_sessions):
 
 dprime_best_stim = np.max(dprimes, axis=1)
 
+""""
 
 for i in range(dprimes.shape[-1]):
     plt.figure(figsize=(15, 10))
@@ -188,6 +189,8 @@ for i in range(dprimes.shape[-1]):
         ),
         dpi=300,
     )
+
+
 
     # plot average responses for included and excluded channels to check whether exclusion criterion is sensible
     fig, axes = plt.subplots(2, 3, figsize=(30, 15), sharey=True)
@@ -254,6 +257,8 @@ for i in range(dprimes.shape[-1]):
         dpi=300,
     )
 
+
+"""
 
 # save all info
 results = {

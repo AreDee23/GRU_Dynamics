@@ -16,6 +16,8 @@ from ephyslib.interactive_utils import show_struct
 from macaquethings.data_util.load_data import cli_data_parser, load_data
 from macaquethings.data_util.process_data import process_data
 from torch.utils.data import DataLoader
+from sklearn.metrics import confusion_matrix
+import pickle
 
 import wandb
 
@@ -338,15 +340,72 @@ for cv_split_idx, (train_idx, test_idx) in enumerate(
     model_fname = results_fname.replace(".pkl", f"-fold_{cv_split_idx}.pt")
     torch.save(model, path.join(savedir, model_fname))
 
-# save results
-# temporal diff reduces time axis by 1: times[1:] correspond to diff time points
+# ============================================================
+# SAVE TIME-RESOLVED CONFUSION MATRICES FOR 1vsALL
+# ============================================================
+
+print("Generating time-resolved confusion matrices...")
+
+model.eval()
+
+with torch.no_grad():
+    outputs = model(X_val)
+    print(outputs.shape)
+
+
+# predictions:
+# samples x timepoints
+predictions = torch.argmax(outputs, dim=-1)
+predictions = predictions.cpu().numpy()
+
+
+true_labels = y_val.cpu().numpy()
+
+
+print("Prediction shape:", predictions.shape)
+print("True labels:", true_labels.shape)
+
+
+confusion_matrices = []
+
+for t in range(predictions.shape[1]):
+
+    cm = confusion_matrix(
+        true_labels,
+        predictions[:, t],
+        labels=shared_label_encoder.classes
+    )
+
+    confusion_matrices.append(cm)
+
+
+confusion_matrices = np.array(confusion_matrices)
+
+
+print(
+    "Confusion matrices shape:",
+    confusion_matrices.shape
+)
+
+
+# temporal diff correction
 saved_times = (
     decode_cfg["decoding_times"][1:]
     if decode_cfg["temporal_diff"]
     else decode_cfg["decoding_times"]
 )
+
+
+# NOW SAVE EVERYTHING TO ONE FILE
 results = {
+
+    # needed for 1vsAll
+    "confusion_matrices": confusion_matrices,
+    "confusion matrix labels": shared_label_encoder.classes,
     "times": saved_times,
+
+
+    # your existing outputs
     "accuracies_per_fold": np.array(fold_accuracies),
     "fold_splits": fold_splits,
     "data_cfg": data_cfg,
@@ -355,5 +414,9 @@ results = {
     "git_hashes": git_hashes,
 }
 
+
 with open(resultspath, "wb") as f:
     pkl.dump(results, f)
+
+
+print(f"Saved results with confusion matrices: {resultspath}")

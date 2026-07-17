@@ -1,16 +1,21 @@
 #!/bin/bash
 #SBATCH --partition klab-gpu
-#SBATCH --gres gpu:1
+#SBATCH --gres gpu:H100.10gb
 #SBATCH -c 16
 #SBATCH --mem 128G
 #SBATCH --time 02:00:00
-#SBATCH --output=./logs/dec_rnn_F_%A.out
-#SBATCH --error=./logs/dec_rnn_F_%A.err
+#SBATCH --output=/share/klab/danthes/rdaubert/GRU/submit/rnn_decoding/logs/dec_rnn_F_%A.out
+#SBATCH --error=/share/klab/danthes/rdaubert/GRU/submit/rnn_decoding/logs/dec_rnn_F_%A.err
 
 spack load miniconda3
 spack load git
 eval "$(conda shell.bash hook)"
-conda activate amsdrift
+conda activate miniTHINGS
+spack load cuda@11.8.0
+
+cd /share/klab/danthes/rdaubert/GRU
+
+
 
 monkey="monkeyF"
 labels="category"
@@ -18,12 +23,12 @@ baseline=0
 standardize_data=1
 dprime_thresh=1.5
 sessions_channel_select="0 1 2 3 4 5"
-run_name="monkeyF_rnn"
+run_name="monkeyF_rnn_lfp"
 neural_data="lfp"
 session_number="0 1 2 3 4 5"
 array_id="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16"
 rois="3"
-rnn_config="./config/rnn_decoder_config.yaml"
+rnn_config="/share/klab/danthes/rdaubert/GRU/config/rnn_decoder_config.yaml"
 decode_time_first=50
 decode_time_last=250
 decode_time_step=10
@@ -36,7 +41,9 @@ if [ "$avg_input" -eq 1 ]; then
     avg_input_args="--avg-input --avg-input-n-steps $avg_input_n_steps"
 fi
 
-python -u scripts/allMUA_decoding_rnn.py \
+
+
+python -u /share/klab/danthes/rdaubert/GRU/scripts/allMUA_decoding_rnn.py \
     --standardize-data $standardize_data \
     --baseline $baseline \
     --monkey $monkey \

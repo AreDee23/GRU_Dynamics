@@ -4,13 +4,14 @@
 #SBATCH -c 16
 #SBATCH --mem 128G
 #SBATCH --time 02:00:00
-#SBATCH --output=./logs/dec_rnn_F_%A.out
-#SBATCH --error=./logs/dec_rnn_F_%A.err
+#SBATCH --output=/share/klab/danthes/rdaubert/GRU/submit/rnn_decoding/logs/dec_rnn_F_%A.out
+#SBATCH --error=/share/klab/danthes/rdaubert/GRU/submit/rnn_decoding/logs/dec_rnn_F_%A.err
 
 spack load miniconda3
 spack load git
 eval "$(conda shell.bash hook)"
 conda activate amsdrift
+cd /share/klab/danthes/rdaubert/GRU
 
 monkey="monkeyF"
 labels="category"
@@ -36,7 +37,7 @@ if [ "$avg_input" -eq 1 ]; then
     avg_input_args="--avg-input --avg-input-n-steps $avg_input_n_steps"
 fi
 
-python -u scripts/allMUA_decoding_rnn.py \
+python -u /share/klab/danthes/rdaubert/GRU/scripts/allMUA_decoding_rnn.py\
     --standardize-data $standardize_data \
     --baseline $baseline \
     --monkey $monkey \
