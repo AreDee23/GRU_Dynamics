@@ -23,7 +23,7 @@ baseline=0
 standardize_data=1
 dprime_thresh=1.5
 sessions_channel_select="0 1 2 3 4 5"
-run_name="monkeyF_rnn_lfp_bigT_IT"
+run_name="monkeyF_rnn_lfp_-50-350_loss_at_last_TS_IT"
 neural_data="lfp"
 session_number="0 1 2 3 4 5"
 array_id="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16"
@@ -43,7 +43,7 @@ fi
 
 
 
-python -u /share/klab/danthes/rdaubert/GRU/scripts/allMUA_decoding_rnn.py \
+python -u /share/klab/danthes/rdaubert/GRU/scripts/allMUA_decoding_rnn_fix.py \
     --standardize-data $standardize_data \
     --baseline $baseline \
     --monkey $monkey \

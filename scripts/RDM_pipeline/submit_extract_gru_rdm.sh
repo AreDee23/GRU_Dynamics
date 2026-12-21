@@ -26,7 +26,7 @@ conda activate miniTHINGS
 
 cd /share/klab/danthes/rdaubert/GRU/scripts/RDM_pipeline
 
-python extract_gru_rdm.py --fold $SLURM_ARRAY_TASK_ID --run-dir /share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_V1/
+python extract_gru_rdm.py --run-dir /share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_-50-350_loss_at_all_TS_V1
 
 
 echo "End: $(date)"

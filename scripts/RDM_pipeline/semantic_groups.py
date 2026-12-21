@@ -41,12 +41,12 @@ GROUP_LABELS = {
 
 # colors chosen to be distinguishable, loosely following the reference figure's palette
 GROUP_COLORS = {
-    "body_parts"        : "#E8A03C",   # orange
-    "human_face"         : "#8B3A1A",   # dark brown/red
-    "mammal"              : "#F2C46D",   # light gold
-    "non_mammal"          : "#C8501E",   # burnt orange/red
-    "inanimate_natural"   : "#3A7CA5",   # blue
-    "inanimate_manmade"   : "#8FBFA8",   # sage green
+    "body_parts"        : "black",   # amber
+    "human_face"         : "#D81B60",   # crimson
+    "mammal"              : "#7E3FA6",   # violet
+    "non_mammal"          : "#8C5A2B",   # brown
+    "inanimate_natural"   : "#1F78B4",   # blue
+    "inanimate_manmade"   : "#3CC2B0",   # teal
     "other"               : "#AAAAAA",   # gray fallback
 }
 

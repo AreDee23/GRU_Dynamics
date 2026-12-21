@@ -17,47 +17,24 @@ spack load cuda@11.8.0
 cd /share/klab/danthes/rdaubert/GRU
 
 # ---------------------------------------------------------------
-# EDIT THESE to match exactly what each ROI model was trained with.
-# Pull the real values from the original per-ROI training submission
-# scripts / logs — do NOT guess. rois below are placeholders.
+# CONFIG PER ROI
 # ---------------------------------------------------------------
 ROI_NAMES=("V1" "V4" "IT")
-ROI_INDICES=("1" "2" "3")           # <-- CONFIRM these against training runs
+ROI_INDICES=("1" "2" "3")
 MODEL_DIRS=(
-  "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_V1"
-  "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_V4"
-  "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_IT"
+  "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_V1_loss_at_all_T"
+  "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_V4_loss_at_all_T"
+  "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding/monkeyF_rnn_lfp_bigT_IT_loss_at_all_T/"
 )
 
 i=$SLURM_ARRAY_TASK_ID
 roi_name="${ROI_NAMES[$i]}"
-roi_index="${ROI_INDICES[$i]}"
 model_dir="${MODEL_DIRS[$i]}"
 
-echo "Running confusion matrix computation for ROI=$roi_name (index=$roi_index)"
+echo "Running confusion matrix computation for ROI=$roi_name"
 echo "Model dir: $model_dir"
 
-monkey="monkeyF"
-labels="category"
-baseline=0
-standardize_data=1
-dprime_thresh=1.5
-sessions_channel_select="0 1 2 3 4 5"
-neural_data="lfp"
-session_number="0 1 2 3 4 5"
-array_id="1"
-rnn_config="/share/klab/danthes/rdaubert/GRU/config/rnn_decoder_config.yaml"
-
+# RUN — only pass required arguments
 python -u /share/klab/danthes/rdaubert/GRU/scripts/Expolartion/compute_confusion_matrices.py \
-    --standardize-data $standardize_data \
-    --baseline $baseline \
-    --monkey $monkey \
-    --good-channel-threshold $dprime_thresh \
-    --labels $labels \
-    --session-ids-for-channel-selection $sessions_channel_select \
-    --neural-data $neural_data \
-    --array-indices $array_id \
-    --session-ids $session_number \
-    --rois "$roi_index" \
-    --rnn-config "$rnn_config" \
-    --model-dir "$model_dir"
+    --model-dir "$model_dir" \
+    --rnn-config /share/klab/danthes/rdaubert/GRU/config/rnn_decoder_config.yaml

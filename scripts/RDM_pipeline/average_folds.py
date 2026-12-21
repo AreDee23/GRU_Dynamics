@@ -6,7 +6,7 @@ import pickle as pkl
 import numpy as np
 import os
 
-RUN_NAME = "monkeyF_rnn_lfp_bigT_IT"
+RUN_NAME = "monkeyF_rnn_lfp_bigT_V1_loss_at_all_T"
 SAVEDIR = "/share/klab/danthes/rdaubert/GRU/results/rdms"
 OUTPUT_FILE = os.path.join(SAVEDIR, f"{RUN_NAME}_GRU_averaged_rdms.pkl")
 

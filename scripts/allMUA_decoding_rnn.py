@@ -340,72 +340,114 @@ for cv_split_idx, (train_idx, test_idx) in enumerate(
     model_fname = results_fname.replace(".pkl", f"-fold_{cv_split_idx}.pt")
     torch.save(model, path.join(savedir, model_fname))
 
-# ============================================================
-# SAVE TIME-RESOLVED CONFUSION MATRICES FOR 1vsALL
-# ============================================================
+print("\n" + "=" * 80)
+print("Computing per-timepoint accuracies on test set...")
+print("=" * 80)
 
-print("Generating time-resolved confusion matrices...")
+from sklearn.metrics import recall_score, balanced_accuracy_score
 
-model.eval()
+balanced_accuracies_per_fold = []  # [n_folds, n_times, n_classes]
+overall_accuracies_per_fold = []  # [n_folds, n_times]
 
-with torch.no_grad():
-    outputs = model(X_val)
-    print(outputs.shape)
+for fold_idx in range(len(fold_splits)):
+    train_idx, test_idx = fold_splits[fold_idx]
 
+    print(f"\nFold {fold_idx + 1}/{len(fold_splits)}:")
+    print(f"  test set: {len(test_idx)} trials")
 
-# predictions:
-# samples x timepoints
-predictions = torch.argmax(outputs, dim=-1)
-predictions = predictions.cpu().numpy()
+    # ---- Load fold's model
+    model_fname = results_fname.replace(".pkl", f"-fold_{fold_idx}.pt")
+    model = torch.load(path.join(savedir, model_fname), weights_only=False)
+    model.eval()
 
+    # ---- Get test data for this fold
+    X_test_fold = X_seq[test_idx]
+    y_test_fold = y[test_idx]
 
-true_labels = y_val.cpu().numpy()
+    # ---- Run inference
+    with torch.no_grad():
+        X_test_tensor = torch.from_numpy(X_test_fold).float().to(rnn_cfg["device"])
+        outputs = model(X_test_tensor)
+        predictions = torch.argmax(outputs, dim=-1).cpu().numpy()  # [trials, time]
 
+    # ---- Convert predictions (integers) to labels (strings)
+    predictions_as_labels = np.array(
+        [[shared_label_encoder.classes[int(p)] for p in predictions[:, t]]
+         for t in range(predictions.shape[1])]
+    ).T  # -> [trials, time] of strings
 
-print("Prediction shape:", predictions.shape)
-print("True labels:", true_labels.shape)
+    true_labels = y_test_fold  # [trials] of strings
 
+    # Quick sanity check
+    mid_t = predictions.shape[1] // 2
+    raw_acc_mid = (predictions_as_labels[:, mid_t] == true_labels).mean()
+    chance_level = 1.0 / len(shared_label_encoder.classes)
+    print(f"  [sanity check] raw accuracy at mid-timepoint: {raw_acc_mid * 100:.2f}% "
+          f"(chance = {chance_level * 100:.2f}%)")
 
-confusion_matrices = []
+    # ---- Compute TWO metrics per timepoint (NO confusion matrices)
+    fold_ba_per_cat = []  # [n_times, n_classes]
+    fold_ba_overall = []  # [n_times]
 
-for t in range(predictions.shape[1]):
+    for t in range(predictions.shape[1]):
+        # Per-category recall (for 1vsAllAnalysis.py)
+        ba_per_cat = recall_score(
+            true_labels,
+            predictions_as_labels[:, t],
+            labels=shared_label_encoder.classes,
+            average=None,
+            zero_division=0
+        )
+        fold_ba_per_cat.append(ba_per_cat)
 
-    cm = confusion_matrix(
-        true_labels,
-        predictions[:, t],
-        labels=shared_label_encoder.classes
-    )
+        # Overall balanced accuracy (for compare_models.py)
+        ba_overall = balanced_accuracy_score(
+            true_labels,
+            predictions_as_labels[:, t]
+        )
+        fold_ba_overall.append(ba_overall)
 
-    confusion_matrices.append(cm)
+    fold_ba_per_cat = np.array(fold_ba_per_cat)  # [n_times, n_classes]
+    fold_ba_overall = np.array(fold_ba_overall)  # [n_times]
 
+    balanced_accuracies_per_fold.append(fold_ba_per_cat)
+    overall_accuracies_per_fold.append(fold_ba_overall)
 
-confusion_matrices = np.array(confusion_matrices)
+    print(f"  per-category recall shape: {fold_ba_per_cat.shape}")
+    print(f"  peak overall BA: {fold_ba_overall.max():.4f}")
 
+# ---- Average across folds
+balanced_accuracies_per_fold = np.array(balanced_accuracies_per_fold)  # [n_folds, n_times, n_classes]
+overall_accuracies_per_fold = np.array(overall_accuracies_per_fold)  # [n_folds, n_times]
 
-print(
-    "Confusion matrices shape:",
-    confusion_matrices.shape
-)
+balanced_accuracies_avg = balanced_accuracies_per_fold.mean(axis=0)  # [n_times, n_classes]
+overall_accuracies_avg = overall_accuracies_per_fold.mean(axis=0)  # [n_times]
 
+print(f"\nAveraged results:")
+print(f"  Per-category recall shape: {balanced_accuracies_avg.shape}")
+print(f"  Overall balanced accuracy shape: {overall_accuracies_avg.shape}")
+print(f"  Peak overall BA: {overall_accuracies_avg.max():.4f}")
+print(f"  Mean overall BA: {overall_accuracies_avg.mean():.4f}")
 
-# temporal diff correction
+# ========================================== SAVE RESULTS
+
 saved_times = (
     decode_cfg["decoding_times"][1:]
     if decode_cfg["temporal_diff"]
     else decode_cfg["decoding_times"]
 )
 
-
-# NOW SAVE EVERYTHING TO ONE FILE
 results = {
+    # ---- Per-category recall (for 1vsAllAnalysis.py semantic group analysis)
+    "rdms": balanced_accuracies_avg,  # [n_times, n_classes]
 
-    # needed for 1vsAll
-    "confusion_matrices": confusion_matrices,
-    "confusion matrix labels": shared_label_encoder.classes,
+    # ---- Overall balanced accuracy (for compare_models.py model comparison)
+    "balanced_accuracy": overall_accuracies_avg,  # [n_times]
+
+    # ---- Metadata
     "times": saved_times,
-
-
-    # your existing outputs
+    "categories": shared_label_encoder.classes,
+    "n_folds": len(fold_splits),
     "accuracies_per_fold": np.array(fold_accuracies),
     "fold_splits": fold_splits,
     "data_cfg": data_cfg,
@@ -414,9 +456,9 @@ results = {
     "git_hashes": git_hashes,
 }
 
-
 with open(resultspath, "wb") as f:
     pkl.dump(results, f)
 
-
-print(f"Saved results with confusion matrices: {resultspath}")
+print(f"\n✓ Saved results to: {resultspath}")
+print(f"  Keys: {list(results.keys())}")
+print("=" * 80)

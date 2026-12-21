@@ -23,18 +23,18 @@ baseline=0
 standardize_data=1
 dprime_thresh=1.5
 sessions_channel_select="0 1 2 3 4 5"
-run_name="monkeyF_rnn_lfp"
+run_name="monkeyF_rnn_lfp_averaged_40steps_2_-50-350_loss_at_all_TS_IT"
 neural_data="lfp"
 session_number="0 1 2 3 4 5"
 array_id="1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16"
 rois="3"
-rnn_config="/share/klab/danthes/rdaubert/GRU/config/rnn_decoder_config.yaml"
-decode_time_first=50
-decode_time_last=250
-decode_time_step=10
+rnn_config="/share/klab/danthes/rdaubert/GRU/config/rnn_decoder_config_loss_at_last_timestep_false.yaml"
+decode_time_first=-50
+decode_time_last=350
+decode_time_step=1
 # avg_input: set to 1 to use averaged input control (no dynamics); also set avg_input_n_steps
-avg_input=0
-avg_input_n_steps=20
+avg_input=1
+avg_input_n_steps=40
 
 avg_input_args=""
 if [ "$avg_input" -eq 1 ]; then
@@ -43,7 +43,7 @@ fi
 
 
 
-python -u /share/klab/danthes/rdaubert/GRU/scripts/allMUA_decoding_rnn.py \
+python -u /share/klab/danthes/rdaubert/GRU/scripts/allMUA_decoding_rnn_fix.py \
     --standardize-data $standardize_data \
     --baseline $baseline \
     --monkey $monkey \
