@@ -18,12 +18,8 @@ Per source:
   - bootstrap CI for the median onset over categories
 
 
-Heatmaps use FIXED, data-independent row orders (never the onset sort):
-  - semantic order: group (from stimulus metadata), then alphabetical
-  - alphabetical order: neutral control
 
-Usage:
-    python run_all_category_emergence.py
+
 """
 
 import os
