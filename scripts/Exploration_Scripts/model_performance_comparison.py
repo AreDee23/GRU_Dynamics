@@ -11,13 +11,11 @@ import pandas as pd
 # CONFIGURATION: Add/remove models here
 # ============================================================================
 
-# Format: 'model_label': 'model_prefix'
-# Script auto-builds: {prefix}_V1, {prefix}_V4, {prefix}_IT
 
 MODELS = {
     'loss_at_all_T (-50-350ms)': 'monkeyF_rnn_lfp_-50-350_loss_at_all_TS',
     'loss_at_last_T (-50-350ms)': 'monkeyF_rnn_lfp_-50-350_loss_at_last_TS',
-    'averaged': 'monkeyF_rnn_lfp_averaged_40steps_2_-50-350_loss_at_all_TS',
+
 }
 ROIS = ['V1', 'V4', 'IT']
 ROOT = "/share/klab/danthes/rdaubert/GRU/results/rnn_decoding"

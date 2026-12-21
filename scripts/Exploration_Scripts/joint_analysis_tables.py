@@ -7,12 +7,9 @@ from semantic_groups import GROUP_ORDER, GROUP_LABELS
 
 # ---- Settings --------------------------------------------------------------
 BASE = "/share/klab/danthes/rdaubert/GRU"
-# File written by the grouped mean-recall script for the window you want.
-# Set this to the all-bins file (e.g. mean_recall_by_category_allbins.csv).
-INPUT_CSV = f"{BASE}/results/model_performance/mean_recall_by_category.csv"
+ = f"{BASE}/results/model_performance/mean_recall_by_category.csv"
 OUT_DIR = f"{BASE}/results/model_performance/thesis_tables"
 
-# Window text used in captions. Must match INPUT_CSV.
 WINDOW_TEXT = "all time bins"
 
 MODELS = ["IT", "V4", "Joint"]

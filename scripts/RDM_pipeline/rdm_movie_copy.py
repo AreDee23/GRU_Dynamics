@@ -6,14 +6,8 @@ One run per call (see SLURM script). For each source in --sources:
   2. Computes a stable MDS per frame on Euclidean distances sqrt(2 (1 - r))
      (warm-started, orthogonal-Procrustes-aligned within a source)
 
-Writes into BASE_SAVEDIR/<run-id>/:
-  - <run-id>_combined_grid.svg              all ROIs stacked, RDM + MDS at
-                                            the key time points (KEY_TIMES_MS)
-  - <run-id>_<label>_mds_coords.npz         MDS coordinates, stress, times
-  - <run-id>_<label>_combined_movie.gif     RDM + MDS animation for one source
-  - <run-id>_V1_V4_IT_multi_roi_movie.gif   V1 / V4 / IT side by side, synced
 
-Display conventions (state these in captions):
+
   - RDM colour: RANK of the correlation distance (1 - r) among all category
     pairs of the SAME frame, rescaled to [0, 1]. The same colour therefore
     means the same rank across time, areas and brain/GRU. Ranks show order
@@ -28,8 +22,7 @@ Display conventions (state these in captions):
     STRESS_POOR if that is set).
   - Frames outside a panel's time range are shown as "no data" (grey).
 
-Layout: all figures are built from axes placed in INCHES, so group labels,
-strips, colour bar and legend can never be cut off or overlap.
+
 """
 
 import os

@@ -8,23 +8,10 @@ For each timepoint, the empirical (brain or GRU hidden-state) category RDM is
 fit as a non-negative weighted sum of binary "model" RDMs built from semantic
 stimulus dimensions (animacy, face, mammal, natural, artificial, ...):
 
-    empirical_RDM ~= w1 * model_RDM_1 + w2 * model_RDM_2 + ... + wK * model_RDM_K   (w_k >= 0)
-
-The resulting weight timecourses show *when* each semantic dimension emerges
-in the representational geometry, and can be directly compared between brain
-ROIs (V1/V4/IT) and the GRU hidden state.
-
-Usage:
-    python kietzmann_decomposition.py \
-        --results-dir /share/klab/danthes/rdaubert/GRU/results/rdms \
-        --meta-csv /share/klab/danthes/rdaubert/GRU/datasets/stimulus_information.csv \
-        --output-dir /share/klab/danthes/rdaubert/GRU/results/kietzmann_decomposition
 
 
 
-     python /share/klab/danthes/rdaubert/GRU/scripts/RDM_pipeline/kitzmann_decomposition.py     --results-dir /share/klab/danthes/rdaubert/GRU/results/rdms     --meta-csv /share/klab/danthes/rdaubert/GRU/datasets/stimulus_information.csv     --output-dir /share/klab/danthes/rdaubert/GRU/results/kietzmann_decomposition
-
-python /share/klab/danthes/rdaubert/GRU/scripts/RDM_pipeline/kitzmann_decomposition.py \
+python /share/klab/danthes/rdaubert/GRU/scripts/RDM_pipeline/kietzmann_decomposition.py \
   --run-name "monkeyF_rnn_lfp_-50-350_loss_at_all_TS" \
   --results-dir /share/klab/danthes/rdaubert/GRU/results/rdms \
   --meta-csv /share/klab/danthes/rdaubert/GRU/datasets/stimulus_information.csv \
