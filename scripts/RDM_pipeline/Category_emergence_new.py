@@ -1,7 +1,7 @@
 """
-run_all_category_emergence.py  (revised)
+run_all_category_emergence.py
 ----------------------------------------
-Category-emergence analysis across all available RDM sources (brain V1/V4/IT
+Category-emergence and seperability analysis across all available RDM sources (brain V1/V4/IT
 and GRU hidden-state RDMs per ROI).
 
 Per category:
@@ -16,7 +16,7 @@ Per category:
 
 Per source:
   - bootstrap CI for the median onset over categories
-  - onset summaries for thresholds 50, 75, 90 % (robustness)
+
 
 Heatmaps use FIXED, data-independent row orders (never the onset sort):
   - semantic order: group (from stimulus metadata), then alphabetical
